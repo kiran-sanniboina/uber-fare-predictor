@@ -8,9 +8,6 @@ import streamlit as st
 import folium
 from streamlit_folium import st_folium
 
-# ==========================================
-# 1. PAGE CONFIGURATION & THEME STYLING
-# ==========================================
 st.set_page_config(
     page_title="Uber Fare Estimator | NYC",
     page_icon="🚗",
@@ -18,8 +15,6 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Custom CSS for authentic Uber styling:
-# High-contrast typography, crisp borders, and full light/dark readability.
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -227,9 +222,6 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# ==========================================
-# 2. MODEL LOADING & CACHING
-# ==========================================
 @st.cache_resource
 def load_trained_model():
     """
@@ -257,9 +249,6 @@ def load_trained_model():
     return None, None
 
 
-# ==========================================
-# 3. ROUTE PRESETS & HAVERSINE FORMULA
-# ==========================================
 PRESETS = {
     "🗽 Times Square ➔ JFK International Airport": {
         "pickup_name": "Times Square, Manhattan",
