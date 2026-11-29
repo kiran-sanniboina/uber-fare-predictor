@@ -228,13 +228,18 @@ def load_trained_model():
     Search and load the serialized scikit-learn model from candidate directories.
     """
     current_dir = os.path.dirname(os.path.abspath(__file__))
+    project_root = os.path.dirname(current_dir)
     candidates = [
+        os.path.join(project_root, 'notebooks', 'models', 'best_model.joblib'),
+        os.path.join(project_root, 'notebooks', 'models', 'uber_fare_model.joblib'),
         os.path.join(current_dir, 'models', 'best_model.joblib'),
         os.path.join(current_dir, 'models', 'uber_fare_model.joblib'),
         os.path.join(current_dir, 'best_model.joblib'),
         os.path.join(current_dir, 'uber_fare_model.joblib'),
-        os.path.join(os.path.dirname(current_dir), 'models', 'best_model.joblib'),
-        os.path.join(os.path.dirname(current_dir), 'uber-fare-predictor', 'models', 'best_model.joblib'),
+        os.path.join(project_root, 'models', 'best_model.joblib'),
+        os.path.join(project_root, 'models', 'uber_fare_model.joblib'),
+        os.path.join('notebooks', 'models', 'best_model.joblib'),
+        os.path.join('notebooks', 'models', 'uber_fare_model.joblib'),
         'models/best_model.joblib',
         'best_model.joblib'
     ]
