@@ -40,22 +40,26 @@ Model inputs:
 
 ```text
 uber-fare-predictor/
-|-- app.py                 # Streamlit application entry point
-|-- requirements.txt       # Python dependencies
-|-- data_cleaning/
-|   |-- data_cleaning.ipynb
-|   |-- uber.csv
-|   `-- uber_cleaned.csv
-|-- data_visualisations/
-|   |-- visualizations.ipynb
-|   `-- uber_cleaned.csv
-`-- models/
-    |-- models.ipynb
-    |-- best_model.joblib
-    `-- uber_fare_model.joblib
+|-- .gitignore
+|-- README.md
+|-- docs/
+|   `-- project_report.pdf
+|-- notebooks/
+|   |-- data_cleaning/
+|   |   |-- data_cleaning.ipynb
+|   |   |-- uber.csv
+|   |   `-- uber_cleaned.csv
+|   |-- data_visualisations/
+|   |   |-- visualizations.ipynb
+|   |   `-- uber_cleaned.csv
+|   `-- models/
+|       |-- models.ipynb
+|       |-- best_model.joblib
+|       `-- uber_fare_model.joblib
+`-- src/
+    |-- app.py                 # Streamlit application entry point
+    `-- requirements.txt       # Python dependencies
 ```
-
-The repository root also contains a launcher that starts the Streamlit app in the inner project directory.
 
 ## Getting Started
 
@@ -76,7 +80,7 @@ py -m venv .venv
 Install dependencies:
 
 ```powershell
-pip install -r uber-fare-predictor\requirements.txt
+pip install -r src\requirements.txt
 ```
 
 ### Run the App
@@ -84,13 +88,7 @@ pip install -r uber-fare-predictor\requirements.txt
 From the repository root:
 
 ```powershell
-python app.py
-```
-
-Or run Streamlit directly:
-
-```powershell
-streamlit run uber-fare-predictor\app.py
+streamlit run src\app.py
 ```
 
 Then open the local URL shown by Streamlit, typically `http://localhost:8501`.
