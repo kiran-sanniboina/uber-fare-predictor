@@ -43,6 +43,7 @@ uber-fare-predictor/
 |-- .gitignore
 |-- README.md
 |-- docs/
+|   |-- presentation.pptx
 |   `-- project_report.pdf
 |-- notebooks/
 |   |-- data_cleaning/
