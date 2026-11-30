@@ -10,7 +10,7 @@ from streamlit_folium import st_folium
 
 st.set_page_config(
     page_title="Uber Fare Estimator | NYC",
-    page_icon="🚗",
+    page_icon="U",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
@@ -224,9 +224,7 @@ st.markdown("""
 
 @st.cache_resource
 def load_trained_model():
-    """
-    Search and load the serialized scikit-learn model from candidate directories.
-    """
+    
     current_dir = os.path.dirname(os.path.abspath(__file__))
     project_root = os.path.dirname(current_dir)
     candidates = [
@@ -322,9 +320,6 @@ PRESETS = {
 
 
 def calculate_haversine(lat1, lon1, lat2, lon2):
-    """
-    Computes great-circle distance between two GPS coordinates in kilometers.
-    """
     lat1_rad, lon1_rad = np.radians(lat1), np.radians(lon1)
     lat2_rad, lon2_rad = np.radians(lat2), np.radians(lon2)
     dlat = lat2_rad - lat1_rad
@@ -334,9 +329,6 @@ def calculate_haversine(lat1, lon1, lat2, lon2):
     return 6371.0 * 2.0 * np.arcsin(np.sqrt(a))
 
 
-# ==========================================
-# 4. SESSION STATE INITIALIZATION & MAP CLICK HANDLING
-# ==========================================
 default_preset = "🗽 Times Square ➔ JFK International Airport"
 p_init = PRESETS[default_preset]
 
@@ -366,7 +358,6 @@ if "last_handled_click" not in st.session_state:
 if "map_click_mode" not in st.session_state:
     st.session_state["map_click_mode"] = "📍 Pickup Location (Green)"
 
-# Check if a map click occurred from st_folium in previous rerun
 if "uber_map" in st.session_state and st.session_state["uber_map"]:
     click_data = st.session_state["uber_map"].get("last_clicked")
     if click_data is not None and click_data != st.session_state["last_handled_click"]:
@@ -388,7 +379,6 @@ if "uber_map" in st.session_state and st.session_state["uber_map"]:
             st.toast(f"🏁 Dropoff coordinates set to ({c_lat:.4f}, {c_lon:.4f})", icon="🔴")
 
 
-# Callback when user selects a different preset dropdown option
 def handle_preset_change():
     chosen = st.session_state["preset_choice"]
     if chosen in PRESETS and chosen != "📍 Custom / Map Click Selection":
@@ -402,9 +392,6 @@ def handle_preset_change():
         st.session_state["passenger_count"] = int(data["default_passengers"])
 
 
-# ==========================================
-# 5. UBER NAVBAR
-# ==========================================
 st.markdown("""
 <div class="uber-navbar">
     <div>
@@ -425,15 +412,8 @@ if model is None:
     st.error("⚠️ Model file not found. Please ensure `best_model.joblib` exists in the `models/` directory.")
     st.stop()
 
-
-# ==========================================
-# 6. TWO-COLUMN LAYOUT: INPUTS & OUTPUTS
-# ==========================================
 col_inputs, col_results = st.columns([1.05, 1.35], gap="large")
 
-# ------------------------------------------
-# LEFT COLUMN: USER INPUT CONTROLS
-# ------------------------------------------
 with col_inputs:
     with st.container(border=True):
         st.markdown("### 🚖 Trip Details")
@@ -478,7 +458,6 @@ with col_inputs:
 
         st.divider()
 
-        # Dropoff Coordinates & Address
         st.markdown('<div class="section-label">🏁 Dropoff Location</div>', unsafe_allow_html=True)
         st.text_input(
             "Dropoff Address / Label",
@@ -507,7 +486,6 @@ with col_inputs:
 
         st.divider()
 
-        # Date, Time & Passenger Count
         st.markdown('<div class="section-label">🕒 Schedule & Riders</div>', unsafe_allow_html=True)
         c5, c6 = st.columns(2)
         now = datetime.datetime.now()
@@ -527,19 +505,14 @@ with col_inputs:
         st.button("⚡ Recalculate Fare", use_container_width=True)
 
 
-# ------------------------------------------
-# FEATURE EXTRACTION & INFERENCE
-# ------------------------------------------
 cur_p_lat = float(st.session_state["pickup_lat"])
 cur_p_lon = float(st.session_state["pickup_lon"])
 cur_d_lat = float(st.session_state["dropoff_lat"])
 cur_d_lon = float(st.session_state["dropoff_lon"])
 
-# Distance calculation
 dist_km = calculate_haversine(cur_p_lat, cur_p_lon, cur_d_lat, cur_d_lon)
 dist_miles = dist_km * 0.621371
 
-# Temporal extraction
 combined_datetime = datetime.datetime.combine(ride_date, ride_time)
 hour = combined_datetime.hour
 day_of_week = combined_datetime.weekday()  # Monday = 0, Sunday = 6
@@ -548,11 +521,9 @@ year = combined_datetime.year
 day_names = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 day_name = day_names[day_of_week]
 
-# Estimated drive time
 speed_kmh = 16.0 if (7 <= hour <= 9 or 17 <= hour <= 20) else 22.0
 est_minutes = max(int(np.round((dist_km / speed_kmh) * 60)), 3)
 
-# Build features DataFrame matching model training schema
 features_df = pd.DataFrame([{
     'distance_km': float(dist_km),
     'pickup_longitude': float(cur_p_lon),
@@ -566,24 +537,17 @@ features_df = pd.DataFrame([{
     'year': int(year)
 }])
 
-# Scikit-Learn Prediction
 raw_fare = float(model.predict(features_df)[0])
 base_uberx_fare = max(raw_fare, 2.50)  # NYC regulatory floor
 
-# Uber Product Tier Multipliers
 uber_comfort_fare = base_uberx_fare * 1.25
 uber_xl_fare = base_uberx_fare * 1.50
 uber_black_fare = base_uberx_fare * 2.10
 
-# Traffic & Peak Analysis
 is_rush_hour = (7 <= hour <= 9) or (17 <= hour <= 20)
 is_night = (hour >= 23) or (hour <= 4)
 traffic_tag = "🔥 Peak Rush Hour" if is_rush_hour else ("🌙 Late Night" if is_night else "🟢 Normal Traffic")
 
-
-# ------------------------------------------
-# RIGHT COLUMN: MAP & UBER RIDE TIERS
-# ------------------------------------------
 with col_results:
     # 1. Fare Hero Card
     st.markdown(f"""
@@ -602,7 +566,6 @@ with col_results:
     </div>
     """, unsafe_allow_html=True)
 
-    # 2. Interactive Map Container with Click-to-Select
     with st.container(border=True):
         st.markdown("### 🗺️ Interactive NYC Map")
         st.markdown(
@@ -611,7 +574,6 @@ with col_results:
             unsafe_allow_html=True
         )
 
-        # Radio button to choose what a map click updates
         st.radio(
             "Map Click Target:",
             options=["📍 Pickup Location (Green)", "🏁 Dropoff Location (Red)"],
@@ -620,7 +582,6 @@ with col_results:
             help="Choose whether clicking the map sets the Pickup or Dropoff point."
         )
 
-        # Build Folium Interactive Map
         mid_lat = (cur_p_lat + cur_d_lat) / 2.0
         mid_lon = (cur_p_lon + cur_d_lon) / 2.0
 
@@ -630,7 +591,6 @@ with col_results:
             tiles="OpenStreetMap"
         )
 
-        # Pickup Marker (Green Pin)
         folium.Marker(
             location=[cur_p_lat, cur_p_lon],
             popup=f"📍 Pickup: {st.session_state['pickup_label']}",
@@ -638,7 +598,6 @@ with col_results:
             icon=folium.Icon(color="green", icon="play")
         ).add_to(folium_map)
 
-        # Dropoff Marker (Red Pin)
         folium.Marker(
             location=[cur_d_lat, cur_d_lon],
             popup=f"🏁 Dropoff: {st.session_state['dropoff_label']}",
@@ -646,7 +605,6 @@ with col_results:
             icon=folium.Icon(color="red", icon="flag")
         ).add_to(folium_map)
 
-        # Route connecting line
         folium.PolyLine(
             locations=[[cur_p_lat, cur_p_lon], [cur_d_lat, cur_d_lon]],
             color="#000000",
@@ -655,7 +613,6 @@ with col_results:
             dash_array="6, 8"
         ).add_to(folium_map)
 
-        # Dynamic auto-fit bounds
         if abs(cur_p_lat - cur_d_lat) > 0.005 or abs(cur_p_lon - cur_d_lon) > 0.005:
             folium_map.fit_bounds(
                 [[min(cur_p_lat, cur_d_lat), min(cur_p_lon, cur_d_lon)],
@@ -663,7 +620,6 @@ with col_results:
                 padding=[35, 35]
             )
 
-        # Render Folium Map in Streamlit
         st_folium(
             folium_map,
             key="uber_map",
@@ -672,7 +628,6 @@ with col_results:
             returned_objects=["last_clicked"]
         )
 
-    # 3. Uber Available Ride Options
     with st.container(border=True):
         st.markdown("### 🚗 Available Ride Options")
 
@@ -738,16 +693,11 @@ with col_results:
         </div>
         """, unsafe_allow_html=True)
 
-        # Model Transparency Callout
         st.info(
             f"⚡ **Model Intelligence:** Powered by `HistGradientBoostingRegressor` trained on 195,096 NYC Uber trips.\n\n"
             f"**Validation Metrics:** Test R²: **0.8402** | RMSE: **$3.88** | MAE: **$1.82** | Model File: `{os.path.basename(model_path)}`"
         )
 
-
-# ==========================================
-# 7. DIRECT PYTHON CLI RUNNER
-# ==========================================
 if __name__ == "__main__":
     from streamlit.runtime import exists
     if not exists():
